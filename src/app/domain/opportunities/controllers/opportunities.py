@@ -274,4 +274,10 @@ class OpportunityController(Controller):
         ],
     ) -> None:
         """Delete a opportunity."""
+        # Verify the opportunity belongs to the current user's tenant before deleting
+        opportunity = await opportunities_service.get_opportunity(opportunity_id, tenant_id=current_user.tenant_id)
+        if not opportunity or opportunity.tenant_id != current_user.tenant_id:
+            error_msg = "Opportunity does not exist"
+            raise ValidationException(error_msg)
+
         _ = await opportunities_service.delete(opportunity_id)
